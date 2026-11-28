@@ -1,0 +1,48 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  node-tests:
+    name: node ${{ matrix.node }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ['18', '20', '22']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Smoke test (demo mode, no kernel, no license)
+        run: node mcp/test/smoke.cjs
+      - name: Package manifest is valid JSON
+        run: node -e "JSON.parse(require('fs').readFileSync('mcp/package.json','utf8')); console.log('package.json ok')"
+
+  python-lint:
+    name: python lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install ruff
+        run: python -m pip install --upgrade pip ruff
+      - name: Lint Python
+        run: ruff check bench/verify.py scripts/check-policy.py
+      - name: Byte-compile Python
+        run: python -m py_compile bench/verify.py scripts/check-policy.py
+      - name: Check bench input hashes (no kernel needed)
+        working-directory: bench
+        run: sha256sum -c MANIFEST.sha256

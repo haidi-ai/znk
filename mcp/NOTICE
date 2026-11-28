@@ -1,0 +1,14 @@
+znk-mcp
+
+Copyright 2026 益分田农业科技发展（海南）有限公司 (ZNGL project)
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Original attribution: znk-mcp was first published by the same copyright holder
+under the MIT License. It was relicensed under Apache-2.0 on 2026-11-28. Copies
+obtained under MIT keep the MIT terms.
+
+The Apache-2.0 grant covers this wrapper package only (server.cjs, http-bridge/,
+demo/, examples/, test/, documentation). It does not cover the ZNKernel-II kernel
+binary, the ZNGL licensing/activation/revocation logic, any customer license file,
+revocation list or key material; those are proprietary and licensed separately.

@@ -1,0 +1,24 @@
+# License files, keys and signing material must never enter this repository.
+*.lic
+*.pem
+*.key
+*.p12
+*.pfx
+REVOKE*
+revoke*.txt
+
+# Customer data and internal exports
+customer/
+
+# Local artifacts and editor junk
+node_modules/
+*.tgz
+*.zip
+*.log
+.bak
+*.bak
+*.bak-*
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db

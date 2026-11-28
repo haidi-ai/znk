@@ -1,0 +1,66 @@
+name: Bug report
+description: Report a reproducible defect in znk-mcp, the HTTP bridge, docs or the benchmark
+title: "[bug] "
+labels: ["bug", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report. **Do not paste licence files, keys, or customer drawings.**
+        Security issues: email huishanzhao@126.com instead of opening an issue.
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Package version and commit SHA (e.g. znk-mcp 0.1.4 @ abc1234)
+      placeholder: znk-mcp 0.1.4 @ <sha>
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - MCP server (server.cjs)
+        - HTTP bridge
+        - Benchmark / verify.py
+        - Documentation
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: Include the JSON-RPC request/response or command output. Redact paths and licence ids.
+      placeholder: |
+        Request: {"jsonrpc":"2.0","id":1,"method":"tools/call",...}
+        Response: ...
+        Expected: ...
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Minimal reproduction
+      description: Commands to reproduce, ideally with one of the public bench cases.
+      placeholder: |
+        node mcp/test/smoke.cjs
+        python bench/verify.py --cli ... --license ...
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: Environment
+      description: OS, Node.js version, Python version, kernel/CLI version if applicable
+      placeholder: Windows 11 x64, Node 24.19.0, CLI 2.40.0
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: Confirmations
+      options:
+        - label: I did not include any license file, key, or customer data.
+          required: true
+        - label: This is not a security vulnerability (those go by email).
+          required: true

@@ -1,0 +1,11 @@
+# Text files are stored and checked out with LF so MANIFEST.sha256 is stable
+# across platforms. STEP files are data: keep their bytes exactly as-is (the
+# public benchmark pins their SHA-256, so any EOL conversion would break it).
+* text=auto eol=lf
+*.step -text
+*.stp -text
+*.stl binary
+*.png binary
+*.jpg binary
+*.zip binary
+*.tgz binary

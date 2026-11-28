@@ -1,0 +1,30 @@
+ZNKernel-II open tooling
+
+Copyright 2026 益分田农业科技发展（海南）有限公司 (ZNGL project)
+
+This product includes the znk-mcp MCP server, the HTTP bridge, documentation,
+examples and the public benchmark cases. They are licensed under the Apache
+License, Version 2.0 (see LICENSE).
+
+Original author attribution
+----------------------------
+znk-mcp was first published by 益分田农业科技发展（海南）有限公司 (ZNGL project)
+under the MIT License. The copyright holder has relicensed this wrapper under
+the Apache License, Version 2.0, effective 2026-11-28. The original MIT terms
+remain available for copies that were obtained under MIT. The kernel,
+ZNGL licensing/activation/revocation logic, customer license files and key
+material were never covered by that MIT grant and are not covered by this one.
+
+Third-party components
+----------------------
+* This repository has no third-party runtime dependencies. znk-mcp and the HTTP
+  bridge use only the Node.js standard library (Node.js >= 18); bench/verify.py
+  uses only the Python standard library (Python >= 3.8).
+* The ZNKernel-II kernel binaries are NOT part of this repository. Where those
+  binaries are distributed separately, they are built with GCC/MinGW and link
+  the GCC runtime statically. The GCC Runtime Library Exception, version 3.1,
+  applies to those runtime components.
+  https://www.gnu.org/licenses/gcc-exception-3.1.html
+* The Apache License 2.0 text is reproduced in LICENSE.
+
+No trademark rights are granted by the Apache License. See TRADEMARK.md.

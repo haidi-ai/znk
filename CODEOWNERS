@@ -1,0 +1,16 @@
+# CODEOWNERS
+#
+# Replace the placeholder owner with the real GitHub user/team before enabling
+# branch protection. GitHub silently ignores handles without write access.
+#
+# Default owner for everything in this repository.
+*                   @haidi-ai
+
+/.github/           @haidi-ai
+/mcp/               @haidi-ai
+/mcp/http-bridge/   @haidi-ai
+/bench/             @haidi-ai
+/docs/              @haidi-ai
+/LICENSE            @haidi-ai
+/NOTICE             @haidi-ai
+/TRADEMARK.md       @haidi-ai

@@ -1,0 +1,48 @@
+{
+  "name": "znk-mcp",
+  "version": "0.1.4",
+  "description": "Zero-dependency MCP stdio server exposing ZNKernel-II geometry through 10 tools, with a license-free demo mode (ZNK_DEMO=1) replaying 3 recorded samples",
+  "type": "commonjs",
+  "main": "server.cjs",
+  "bin": {
+    "znk-mcp": "server.cjs"
+  },
+  "files": [
+    "server.cjs",
+    "README.md",
+    "LICENSE",
+    "NOTICE",
+    "demo/",
+    "examples/",
+    "http-bridge/",
+    "test/",
+    "package.json"
+  ],
+  "scripts": {
+    "start": "node server.cjs",
+    "test": "node test/selftest.cjs",
+    "test:smoke": "node test/smoke.cjs"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "znk",
+    "znk-kernel",
+    "cad",
+    "geometry",
+    "stdio",
+    "json-rpc",
+    "cli"
+  ],
+  "author": "益分田农业科技发展（海南）有限公司 (ZNGL project)",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/haidi-ai/znk-mcp"
+  },
+  "dependencies": {},
+  "devDependencies": {}
+}

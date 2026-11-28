@@ -1,0 +1,48 @@
+name: Feature request
+description: Propose a capability, integration or documentation improvement
+title: "[feature] "
+labels: ["enhancement", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please keep the three-valued contract in mind: `cannot_judge` is undecided,
+        never a pass. Requests that turn it into a boolean will be declined unless
+        the evidence model changes too.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What are you unable to do today? Who is affected?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: API shape, tool name, CLI flags, docs. Keep it zero-dependency where possible.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Workarounds you tried, or why the kernel can stay unchanged.
+  - type: dropdown
+    id: scope
+    attributes:
+      label: Scope
+      options:
+        - MCP server only (no kernel change)
+        - Docs / examples / benchmark
+        - HTTP bridge
+        - Requires a kernel change (commercial discussion)
+    validations:
+      required: true
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: Confirmations
+      options:
+        - label: I did not include any license file, key, or customer data.
+          required: true
