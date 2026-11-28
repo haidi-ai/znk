@@ -1,0 +1,70 @@
+name: 反馈 / 需求
+description: 提交问题反馈或需求（请勿包含客户件、客户名或未脱敏图纸）
+title: "[反馈] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **先读这条：不要在 issue 里贴客户件、客户名、客户图纸或任何未脱敏文件。**
+        请用合成件或脱敏后的最小复现；不能公开的内容请发邮件到 huishanzhao@126.com。
+        上传判定件请走 https://47.117.38.142/beta/login（需邀请码），不要附在 issue 里。
+  - type: dropdown
+    id: kind
+    attributes:
+      label: 类型
+      description: 选最接近的一项
+      options:
+        - bug（判定/页面出错）
+        - 需求（希望新增能力）
+        - 疑问（用法/口径）
+    validations:
+      required: true
+  - type: input
+    id: part_type
+    attributes:
+      label: 件型
+      description: 只描述类型，不要写客户名、项目名或图号
+      placeholder: 法兰盘 / 齿轮 / 钣金 / 其他
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 你期望的结论
+      description: 期望 allow / reject / cannot_judge 中的哪一个，以及依据的规则编号
+      placeholder: 期望 hole_penetration 判为 allow，因为通孔完全贯穿
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: 实际结论
+      description: 页面或报告里的实际判定；不要贴客户件内容
+      placeholder: 实际为 cannot_judge；规则编号 ...
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: 复算命令
+      description: 可复算的最小命令（优先使用公开合成件）；不要附客户文件
+      render: shell
+      placeholder: |
+        znk2_cli inspect --input bench/inputs/C01-flange.step --rules ...
+  - type: dropdown
+    id: publishable
+    attributes:
+      label: 能否公开
+      options:
+        - 可以公开（不含敏感信息）
+        - 仅脱敏后公开
+        - 不能公开（请走邮件）
+    validations:
+      required: true
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: 确认
+      options:
+        - label: 我确认本 issue 不含客户件、客户名或未脱敏图纸。
+          required: true
