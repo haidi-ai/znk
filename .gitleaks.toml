@@ -1,0 +1,9 @@
+[extend]
+useDefault = true
+
+[allowlist]
+description = "bench/demo verdict JSON use sha256 cache keys as data, not credentials"
+paths = [
+  '''bench/verdicts/.*\.json''',
+  '''mcp/demo/samples/.*\.verdicts\.json''',
+]

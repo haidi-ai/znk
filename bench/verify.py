@@ -5,7 +5,12 @@ Usage:
   python verify.py --cli <znk2_cli.exe> [--dir .] [--license <lic>]
 Exit 0 = all pass; 1 = any mismatch; 2 = setup error.
 """
-import argparse, hashlib, json, os, subprocess, sys
+import argparse
+import hashlib
+import json
+import os
+import subprocess
+import sys
 
 
 def sha(p):

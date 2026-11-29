@@ -38,7 +38,7 @@ jobs:
         with:
           python-version: '3.12'
       - name: Install ruff
-        run: python -m pip install --upgrade pip ruff
+        run: python -m pip install --upgrade pip ruff==0.17.6
       - name: Lint Python
         run: ruff check bench/verify.py scripts/check-policy.py
       - name: Byte-compile Python
