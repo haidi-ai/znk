@@ -67,6 +67,15 @@ input SHA-256 are in [`bench/expected.json`](bench/expected.json). Recompute wit
 `python bench/verify.py --cli <znk2_cli.exe> --license <your.lic>`. An input whose
 SHA-256 no longer matches is a broken baseline, not a passing one.
 
+## 能力与边界 / Capability & Limits
+
+ZNKernel-Ⅱ 是面向 AI 智能体的三值几何判定器：对解析族件输出 `allow` / `reject` / `cannot_judge`，每条判定都带规则 id、规则版本与可复算证据。
+
+- 模型卡 / Model card: [docs/MODEL-CARD-v0.md](docs/MODEL-CARD-v0.md)
+- 一页纸 / One-pager: [docs/ONE-PAGER-CANNOT-JUDGE.md](docs/ONE-PAGER-CANNOT-JUDGE.md)
+- **`cannot_judge` 不是通过，也不是不通过。**
+  **`cannot_judge` is not a pass — and not a failure.**
+
 ## Boundaries (please read before adopting)
 
 - **Analytic solids only.** The kernel is an analytic solid modeler (box, cylinder,
