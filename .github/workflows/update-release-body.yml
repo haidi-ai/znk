@@ -1,10 +1,10 @@
 name: update-release-body
 
-# Keep an existing GitHub Release body in sync with docs/releases/<version>.md.
-# Zero-token path: the workflow uses the repository-scoped GITHUB_TOKEN and is
-# triggered by a push to main that touches a release-notes file. It only ever
-# EDITS the body of an existing release; it never creates or deletes a release
-# and never touches release assets.
+# Keep the body of an EXISTING GitHub Release in sync with
+# docs/releases/<version>.md. This workflow only edits a release body; it never
+# creates or deletes a release and never touches release assets. It runs on a
+# push to main that touches a release-notes file, using the repository-scoped
+# GITHUB_TOKEN (no personal access token).
 
 on:
   push:
@@ -29,19 +29,31 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Resolve changed version files from push payload
+      # Resolve changed release-notes files from git history between the push
+      # base and the new head. This is more reliable than parsing the push
+      # payload's commits[].added/modified, which produced an empty list even
+      # though the paths filter fired.
+      - name: Resolve release-notes files changed by this push
         id: meta
         shell: bash
-        env:
-          EVENT_PATH: ${{ github.event_path }}
         run: |
           set -euo pipefail
-          FILES="$(jq -r '(.commits[] | (.added // [])[], (.modified // [])[]) // empty' "$EVENT_PATH" \
-            | grep -E '^docs/releases/[^/]+\.md$' | sort -u || true)"
-          if [ -z "$FILES" ]; then
-            echo "::notice::No docs/releases/<version>.md file in this push; nothing to sync."
+          SHA="${{ github.sha }}"
+          BASE="${{ github.event.before }}"
+          if [ -z "$BASE" ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
+            BASE="$(git rev-list --parents -n 1 "$SHA" | awk '{print $2}')"
+          fi
+          if [ -n "$BASE" ]; then
+            FILES="$(git diff --name-only "$BASE" "$SHA" -- 'docs/releases' \
+              | grep -E '^docs/releases/[^/]+\.md$' | sort -u || true)"
           else
-            echo "files:"; echo "$FILES"
+            FILES="$(git show --pretty=format: --name-only "$SHA" -- 'docs/releases' \
+              | grep -E '^docs/releases/[^/]+\.md$' | sort -u || true)"
+          fi
+          if [ -z "$FILES" ]; then
+            echo "::notice::No docs/releases/<version>.md change in this push; nothing to sync."
+          else
+            echo "changed release-notes files:"; echo "$FILES"
           fi
           {
             echo "files<<EOF"
@@ -61,8 +73,9 @@ jobs:
             [ -n "$FILE" ] || continue
             VER="$(basename "$FILE" .md)"
             TAG="v$VER"
-            if [ ! -s "$FILE" ]; then
-              echo "::error::$FILE missing or empty"; exit 1
+            if [ ! -f "$FILE" ]; then
+              echo "::notice::$FILE is absent in this commit (deleted); skipping (this workflow never deletes a release)."
+              continue
             fi
             if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
               echo "Release $TAG exists; editing body from $FILE ($(wc -c < "$FILE") bytes)."
