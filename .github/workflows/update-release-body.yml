@@ -1,0 +1,80 @@
+name: update-release-body
+
+# Keep an existing GitHub Release body in sync with docs/releases/<version>.md.
+# Zero-token path: the workflow uses the repository-scoped GITHUB_TOKEN and is
+# triggered by a push to main that touches a release-notes file. It only ever
+# EDITS the body of an existing release; it never creates or deletes a release
+# and never touches release assets.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'docs/releases/*.md'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-release-body-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  update-body:
+    name: sync release body from docs/releases
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Resolve changed version files from push payload
+        id: meta
+        shell: bash
+        env:
+          EVENT_PATH: ${{ github.event_path }}
+        run: |
+          set -euo pipefail
+          FILES="$(jq -r '(.commits[] | (.added // [])[], (.modified // [])[]) // empty' "$EVENT_PATH" \
+            | grep -E '^docs/releases/[^/]+\.md$' | sort -u || true)"
+          if [ -z "$FILES" ]; then
+            echo "::notice::No docs/releases/<version>.md file in this push; nothing to sync."
+          else
+            echo "files:"; echo "$FILES"
+          fi
+          {
+            echo "files<<EOF"
+            echo "$FILES"
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Edit existing release body only (skip when tag has no release)
+        if: steps.meta.outputs.files != ''
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          FILES: ${{ steps.meta.outputs.files }}
+        run: |
+          set -euo pipefail
+          while IFS= read -r FILE; do
+            [ -n "$FILE" ] || continue
+            VER="$(basename "$FILE" .md)"
+            TAG="v$VER"
+            if [ ! -s "$FILE" ]; then
+              echo "::error::$FILE missing or empty"; exit 1
+            fi
+            if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+              echo "Release $TAG exists; editing body from $FILE ($(wc -c < "$FILE") bytes)."
+              gh release edit "$TAG" --notes-file "$FILE" --repo "$GITHUB_REPOSITORY"
+              gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json body -q .body > /tmp/remote-body.md
+              echo "remote body bytes: $(wc -c < /tmp/remote-body.md)"
+              echo "local  body bytes: $(wc -c < "$FILE")"
+              echo "remote body sha256: $(sha256sum /tmp/remote-body.md | awk '{print $1}')"
+              echo "local  body sha256: $(sha256sum "$FILE" | awk '{print $1}')"
+              # GitHub may normalise trailing newlines; compare after stripping them.
+              python3 -c 'import pathlib,sys; n=lambda p: pathlib.Path(p).read_bytes().rstrip(b"\r\n"); ok=n(sys.argv[1])==n(sys.argv[2]); print("body OK (byte-equal after trailing-newline normalisation)" if ok else "body MISMATCH"); sys.exit(0 if ok else 1)' "$FILE" /tmp/remote-body.md
+            else
+              echo "::notice::Release $TAG does not exist; skipping $FILE (no release is created by this workflow)."
+            fi
+          done <<< "$FILES"
