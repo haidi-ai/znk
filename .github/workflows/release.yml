@@ -1,0 +1,157 @@
+name: release
+
+# Tag-driven release. No PAT, no personal token: the job runs with the
+# repository-scoped GITHUB_TOKEN via `permissions: contents: write`.
+# Pushing a tag is the only trigger, so a release needs zero credentials
+# on the operator side.
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: create GitHub Release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Resolve version and pin artifact facts
+        id: meta
+        shell: bash
+        env:
+          TAG_NAME: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          TAG="$TAG_NAME"
+          VER="${TAG#v}"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "version=$VER" >> "$GITHUB_OUTPUT"
+          ASSET="znk-${VER}-win64.zip"
+          NOTES="docs/releases/${VER}.md"
+          # SHA256 pins per version. A version with no pin is refused below
+          # instead of publishing an unverified binary.
+          case "$VER" in
+            2.43.0) SHA="238107e3474cc890c738e34a4f4521fbac685853b7c1eddda31a680d3076062e" ;;
+            *)
+              echo "::error::No pinned SHA256 for version ${VER}; refusing to publish."
+              exit 1
+              ;;
+          esac
+          echo "asset=$ASSET" >> "$GITHUB_OUTPUT"
+          echo "notes=$NOTES" >> "$GITHUB_OUTPUT"
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+          echo "url=https://47.117.38.142/evidence/files/${ASSET}" >> "$GITHUB_OUTPUT"
+          echo "tag=${TAG} version=${VER} asset=${ASSET} notes=${NOTES}"
+
+      - name: Download release asset
+        shell: bash
+        env:
+          ASSET_URL: ${{ steps.meta.outputs.url }}
+          ASSET: ${{ steps.meta.outputs.asset }}
+        run: |
+          set -euo pipefail
+          # The evidence host serves a self-signed certificate (CN=IP), so plain
+          # TLS verification would always fail on a runner. TLS is transport only
+          # here: the integrity anchor is the SHA256 pinned in the workflow file
+          # (part of the signed git history) and enforced in the next step.
+          curl -fL --insecure --retry 3 --retry-delay 2 --max-time 300 \
+            -o "$ASSET" "$ASSET_URL"
+          ls -l "$ASSET"
+
+      - name: Verify SHA256 (hard fail on mismatch)
+        shell: bash
+        env:
+          ASSET: ${{ steps.meta.outputs.asset }}
+          EXPECTED: ${{ steps.meta.outputs.sha }}
+        run: |
+          set -euo pipefail
+          ACTUAL="$(sha256sum "$ASSET" | awk '{print $1}')"
+          echo "expected=$EXPECTED"
+          echo "actual  =$ACTUAL"
+          if [ "$ACTUAL" != "$EXPECTED" ]; then
+            echo "::error::SHA256 mismatch for $ASSET: expected $EXPECTED, got $ACTUAL. Release aborted."
+            exit 1
+          fi
+          echo "SHA256 OK"
+
+      - name: Check notes file exists
+        shell: bash
+        env:
+          NOTES: ${{ steps.meta.outputs.notes }}
+        run: |
+          set -euo pipefail
+          if [ ! -s "$NOTES" ]; then
+            echo "::error::Release notes $NOTES missing or empty."
+            exit 1
+          fi
+          wc -c "$NOTES"
+
+      - name: Create or update Release
+        id: release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.meta.outputs.tag }}
+          VER: ${{ steps.meta.outputs.version }}
+          ASSET: ${{ steps.meta.outputs.asset }}
+          NOTES: ${{ steps.meta.outputs.notes }}
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release $TAG already exists; uploading asset with --clobber."
+            gh release upload "$TAG" "$ASSET" --clobber --repo "$GITHUB_REPOSITORY"
+            gh release edit "$TAG" --notes-file "$NOTES" --repo "$GITHUB_REPOSITORY"
+          else
+            gh release create "$TAG" "$ASSET" \
+              --title "ZNKernel-II ${VER} (Windows x64)" \
+              --notes-file "$NOTES" \
+              --verify-tag \
+              --repo "$GITHUB_REPOSITORY"
+          fi
+          URL="$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json url -q .url)"
+          echo "release_url=$URL" >> "$GITHUB_OUTPUT"
+          echo "Release URL: $URL"
+
+      - name: Summary
+        if: always()
+        shell: bash
+        env:
+          TAG: ${{ steps.meta.outputs.tag }}
+          ASSET: ${{ steps.meta.outputs.asset }}
+          SHA: ${{ steps.meta.outputs.sha }}
+          ASSET_URL: ${{ steps.meta.outputs.url }}
+          RELEASE_URL: ${{ steps.release.outputs.release_url }}
+          JOB_STATUS: ${{ job.status }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          {
+            echo "## Release $TAG"
+            echo
+            echo "| item | value |"
+            echo "| --- | --- |"
+            echo "| job status | $JOB_STATUS |"
+            echo "| release URL | ${RELEASE_URL:-n/a} |"
+            echo "| asset | $ASSET |"
+            echo "| asset source | $ASSET_URL |"
+            echo "| expected SHA256 | $SHA |"
+            if [ -n "${RELEASE_URL:-}" ]; then
+              echo
+              echo "### Published assets"
+              echo '```'
+              gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets \
+                -q '.assets[] | "\(.name)  \(.size) bytes  \(.digest // "no-digest")"'
+              echo '```'
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
