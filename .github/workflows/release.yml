@@ -45,6 +45,7 @@ jobs:
           case "$VER" in
             2.43.0) SHA="238107e3474cc890c738e34a4f4521fbac685853b7c1eddda31a680d3076062e" ;;
             2.44.0) SHA="938f7e55d1cbcff09f488d6076ead63f587982d90049ea134c8238164149dd0b" ;;
+            2.45.0) SHA="f36e6b78b848fd418df331f3a0023dddd676d3c83bf3f8fd31acda55d0b91662" ;;
             *)
               echo "::error::No pinned SHA256 for version ${VER}; refusing to publish."
               exit 1
