@@ -51,6 +51,7 @@ jobs:
             2.49.0) SHA="c129ff48b2f5be8ded92501dba150316211a0ace4596ed9d7f7cf5237bbe479e" ;;
             2.50.0) SHA="49378c864202b8f82b25b938e8b0f49151c7142e8706d7ebb4c328027199d84e" ;;
             2.51.0) SHA="61717feab04a62a08145cb8e6ec36dc2a51c087c24d3ad2aff42fc2da0483b5f" ;;
+            2.51.1) SHA="5e5d30db5fe3be06fdbbe378e60e4d5da867c5416ee2a00f68d27d90a707d517" ;;
             *)
               echo "::error::No pinned SHA256 for version ${VER}; refusing to publish."
               exit 1
