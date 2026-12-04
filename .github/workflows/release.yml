@@ -68,7 +68,7 @@ jobs:
           echo "asset=$ASSET" >> "$GITHUB_OUTPUT"
           echo "notes=$NOTES" >> "$GITHUB_OUTPUT"
           echo "sha=$SHA" >> "$GITHUB_OUTPUT"
-          echo "url=https://47.117.38.142/evidence/files/${ASSET}" >> "$GITHUB_OUTPUT"
+          echo "url=https://47.117.38.142/release-assets/${ASSET}" >> "$GITHUB_OUTPUT"
           echo "tag=${TAG} version=${VER} asset=${ASSET} notes=${NOTES}"
 
       - name: Download release asset
